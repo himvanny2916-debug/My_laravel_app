@@ -30,34 +30,40 @@ class PostController extends Controller
             'image' => $part,
 
         ]);
-        $post = DB::table('posts')->where('id', $postId)->get();
+        $post = DB::table('posts')->where('id', $postId)->first();
+
+        if (!$post) {
+            return response()->json(['message' => 'Post not found'], 404);
+        }
+        $post->comments = DB::table('comments')->where('post_id', $postId)->get();
 
         return response()->json([
             'message' => 'Post created successfully',
             'data' => $post,
         ], 201);
     }
-    //get all data
-    public function index1(Request $request)
-    {
-        $posts = DB::table('posts')->get();
-        return response()->json([
-            'post' => 'seccssfull',
-            'data' => $posts,
-            201
-        ]);
-    }
+    // //get all data
+    // public function index1(Request $request)
+    // {
+    //     $posts = DB::table('posts')->get();
+    //     return response()->json([
+    //         'post' => 'seccssfull',
+    //         'data' => $posts,
+    //         201
+    //     ]);
+    // }
     //get by id
     public function index(Request $request, $id)
     {
         $posts = DB::table('posts')->where('id', $id)->first();
         if (!$posts) {
             return response()->json([
-                'messing' => 'get dat not found',
-            ]);
+                'message' => 'Post not found',
+            ], 404);
         }
+        $posts->comments = DB::table('comments')->where('post_id', $id)->get();
         return response()->json([
-            'post' => 'seccssfull',
+            'message' => 'Post retrieved successfully',
             'data' => $posts,
             201
         ]);
@@ -68,8 +74,8 @@ class PostController extends Controller
         $posts = DB::table('posts')->where('id', $id)->first();
         if (!$posts) {
             return response()->json([
-                'messing' => 'get dat not found',
-            ]);
+                'message' => 'Post not found',
+            ], 404);
         }
 
         DB::table('posts')->where('id', $id)->update([
@@ -90,8 +96,8 @@ class PostController extends Controller
         $posts = DB::table('posts')->where('id', $id)->first();
         if (!$posts) {
             return response()->json([
-                'messing' => 'get dat not found',
-            ]);
+                'message' => 'Post not found',
+            ], 404);
         }
         DB::table('posts')->where('id', $id)->delete();
 
@@ -99,29 +105,5 @@ class PostController extends Controller
             'message' => 'Post deleted successfully',
             'deleted_post' => $posts
         ], 200);
-    }
-    //Commente
-    public function comment(Request $request, $post_id)
-    {
-        $request->validate([
-            'text' => 'required|string|max:255',
-        ]);
-
-
-        $id = DB::table('comments')->insertGetId([
-            'text'       => $request->text,
-            'post_id'    => $post_id,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-
-        $posts = DB::table('posts')->get();
-        $comments = DB::table('comments')->where('post_id', $post_id)->get();
-
-        return response()->json([
-            'message' => 'Comment added successfully',
-            'Post'    => $posts,
-            'comment'    => $comments,
-        ], 201);
     }
 };

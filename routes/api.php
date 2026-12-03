@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PostController;
+use App\Http\Controllers\CommentController;
 
 Route::post('/posts', [PostController::class, 'store']);
 
@@ -12,4 +13,4 @@ Route::put('/posts/{id}',[PostController::class,'update']);
 //delete data
 Route::delete('/posts/{id}',[PostController::class,'destroy']);
 //comment
-Route::post('/posts/{post_id}/comments',[PostController::class,'comment']);
+Route::post('/posts/{post_id}/comments',[CommentController::class,'storeComment']);
