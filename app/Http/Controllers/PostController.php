@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\Post;
 use Illuminate\Support\Facades\DB;
-
 
 class PostController extends Controller
 {
@@ -23,20 +23,23 @@ class PostController extends Controller
             ]);
         }
         $part = $request->file('image')->store('image', 'public');
+        //post data
 
-        $postId =  DB::table('posts')->insertGetId([
+        // $postId =  DB::table('posts')->insertGetId([
+        //     'title' => $request->title,
+        //     'body' => $request->body,
+        //     'image' => $part,
+
+        // ]);
+        // $post = DB::table('posts')->where('id', $postId)->first();$
+        $post = Post::create([
             'title' => $request->title,
             'body' => $request->body,
             'image' => $part,
-
         ]);
-        $post = DB::table('posts')->where('id', $postId)->first();
-
         if (!$post) {
             return response()->json(['message' => 'Post not found'], 404);
         }
-        $post->comments = DB::table('comments')->where('post_id', $postId)->get();
-
         return response()->json([
             'message' => 'Post created successfully',
             'data' => $post,
@@ -55,18 +58,30 @@ class PostController extends Controller
     //get by id
     public function index(Request $request, $id)
     {
-        $posts = DB::table('posts')->where('id', $id)->first();
-        if (!$posts) {
-            return response()->json([
-                'message' => 'Post not found',
-            ], 404);
-        }
-        $posts->comments = DB::table('comments')->where('post_id', $id)->get();
+        // $posts = DB::table('posts')->where('id', $id)->first();
+        // if (!$posts) {
+        //     return response()->json([
+        //         'message' => 'Post not found',
+        //     ], 404);
+        // }
+        // $posts->comments = DB::table('comments')->where('post_id', $id)->get();
+        // return response()->json([
+        //     'message' => 'Post retrieved successfully',
+        //     'data' => $posts,
+        //     201
+        // ]);
+
+        $post = Post::findOrFail($id);
+    if (!$post) {
         return response()->json([
-            'message' => 'Post retrieved successfully',
-            'data' => $posts,
-            201
-        ]);
+            'message' => 'Post not found'
+        ], 404);
+    }
+
+    return response()->json([
+        'data' => $post
+
+    ], 200);
     }
     // update data
     public function update(Request $request, $id)
