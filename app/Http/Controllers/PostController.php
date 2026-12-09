@@ -72,9 +72,11 @@ class PostController extends Controller
         // ]);
 
         $post = Post::findOrFail($id);
+        $post ->comments = $post->comments()->get();
     if (!$post) {
         return response()->json([
             'message' => 'Post not found'
+
         ], 404);
     }
 
@@ -86,39 +88,66 @@ class PostController extends Controller
     // update data
     public function update(Request $request, $id)
     {
-        $posts = DB::table('posts')->where('id', $id)->first();
-        if (!$posts) {
+        // $posts = DB::table('posts')->where('id', $id)->first();
+        // if (!$posts) {
+        //     return response()->json([
+        //         'message' => 'Post not found',
+        //     ], 404);
+        // }
+
+        // DB::table('posts')->where('id', $id)->update([
+        //     'title' => $request->title,
+        //     'body' => $request->body,
+
+        // ]);
+        // $update = DB::table('posts')->find($id);
+        // return response()->json([
+        //     'message' => 'Post updated successfully',
+        //     'post'    => $update,
+        //     201
+        // ]);
+        $update = Post::find($id);
+        if (!$update) {
             return response()->json([
-                'message' => 'Post not found',
+                'message' => 'Update not found'
             ], 404);
         }
-
-        DB::table('posts')->where('id', $id)->update([
-            'title' => $request->title,
-            'body' => $request->body,
-
-        ]);
-        $update = DB::table('posts')->find($id);
+    $validated = $request->validate([
+        'title' => ['required', 'max:255'],
+        'body'  => ['required',],
+    ]);
+    $update -> update($validated);
         return response()->json([
             'message' => 'Post updated successfully',
-            'post'    => $update,
-            201
-        ]);
+            'data' => $validated,
+        ], 200);
+
     }
     // delete data
     public function destroy(Request $request, $id)
     {
-        $posts = DB::table('posts')->where('id', $id)->first();
-        if (!$posts) {
-            return response()->json([
-                'message' => 'Post not found',
-            ], 404);
-        }
-        DB::table('posts')->where('id', $id)->delete();
+        // $posts = DB::table('posts')->where('id', $id)->first();
+        // if (!$posts) {
+        //     return response()->json([
+        //         'message' => 'Post not found',
+        //     ], 404);
+        // }
+        // DB::table('posts')->where('id', $id)->delete();
 
+        // return response()->json([
+        //     'message' => 'Post deleted successfully',
+        //     'deleted_post' => $posts
+        // ], 200);
+        $destroy = Post::find($id);
+        if (!$destroy) {
+            return response()->json([
+                'message' => 'Post not found'
+            ], 404);
+    }
+     $destroy->delete($id);
         return response()->json([
             'message' => 'Post deleted successfully',
-            'deleted_post' => $posts
+            'data' => $destroy,
         ], 200);
     }
-};
+}
