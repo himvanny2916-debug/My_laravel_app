@@ -4,21 +4,29 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 class UserController extends Controller
 {
-     Public function register(Request $request)
+     public function register(Request $request)
     {
-        $create = $request->validate([
-                'name' => 'required',
-                'email' => 'required|unique:users',
-                'password' =>'required',
+        $validated = $request->validate([
+                'name' => 'required|string',
+                'email' => 'required|email|unique:users',
+                'password' => 'required|string|',
         ]);
-        $post = User::create($create);
-        if($post) {
+
+      $user = User::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => Hash::make($validated['password']),
+        ]);
+        $token = $user->createToken('auth_token')->plainTextToken;
+        if($user) {
             return response()->json([
                 'status' => 200,
                 'message' => 'User created successfully',
-                'data' => $post
+                'assess_token' => $token,
+                'data' => $user,
             ]);
         } else {
             return response()->json([
@@ -26,5 +34,15 @@ class UserController extends Controller
                 'message' => 'User not created',
             ]);
         }
+    }
+    //get all users
+    public function index()
+    {
+        $users = User::all();
+        return response()->json([
+            'status' => 200,
+            'message' => 'Users retrieved successfully',
+            'data' => $users
+        ]);
     }
 }

@@ -16,4 +16,5 @@ Route::delete('/posts/{id}',[PostController::class,'destroy']);
 Route::post('/posts/{post_id}/comments',[CommentController::class,'storeComment']);
 //Authentication
 Route::post('/register',[UserController::class,'register']);
+Route::get('/users',[UserController::class,'index']);
 
