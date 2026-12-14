@@ -45,4 +45,29 @@ class UserController extends Controller
             'data' => $users
         ]);
     }
+    public function login(Request $request)
+    {
+        $validated = $request->validate([
+            'email' => 'required|email',
+            'password' => 'required|string',
+        ]);
+
+        $user = User::where('email', $validated['email'])->first();
+
+        if (!$user || !Hash::check($validated['password'], $user->password)) {
+            return response()->json([
+                'status' => 401,
+                'message' => 'Invalid credentials',
+            ]);
+        }
+
+        $token = $user->createToken('auth_token')->plainTextToken;
+
+        return response()->json([
+            'status' => 200,
+            'message' => 'Login successful',
+            'access_token' => $token,
+            'data' => $user,
+        ]);
+    }
 }
